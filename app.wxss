@@ -11,62 +11,57 @@ page {
   padding: 8px 12px;
   background-color: #000000;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .kicker {
-  font-size: 11px;
-  color: rgba(64, 255, 94, 0.6);
+  font-size: 15px;
+  color: #40ff5e;
 }
 
 .title {
   font-size: 24px;
   color: #40ff5e;
+  margin-bottom: 6px;
 }
 
 .subtitle {
-  font-size: 15px;
-  color: rgba(64, 255, 94, 0.6);
+  font-size: 18px;
+  color: #40ff5e;
 }
 
 .body {
-  font-size: 15px;
-  color: rgba(64, 255, 94, 0.6);
+  font-size: 18px;
+  color: #40ff5e;
 }
 
 .meta {
-  font-size: 11px;
-  color: rgba(64, 255, 94, 0.4);
+  font-size: 16px;
+  color: rgba(64, 255, 94, 0.85);
 }
 
 .card {
   width: 100%;
-  min-height: 120px;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  padding: 8px;
-  margin-top: 6px;
-  margin-bottom: 6px;
-  border: 1px solid rgba(64, 255, 94, 0.4);
-  border-radius: 6px;
-  background-color: rgba(64, 255, 94, 0.08);
+  padding: 4px 0 0;
+  margin-top: 4px;
+  background-color: #000000;
   box-sizing: border-box;
-}
-
-.card-scroll {
-  width: 100%;
-  height: 252px;
+  overflow: hidden;
 }
 
 .btn {
   min-height: 32px;
   margin-top: 6px;
-  padding: 6px 10px;
+  padding: 4px 8px;
   color: #40ff5e;
   background-color: #000000;
-  border: 1px solid rgba(64, 255, 94, 0.6);
+  border: 1px solid rgba(64, 255, 94, 0.85);
   border-radius: 4px;
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .btn:focus {
@@ -79,39 +74,103 @@ page {
 }
 
 .btn-quiet {
-  color: rgba(64, 255, 94, 0.6);
-  border: 1px solid rgba(64, 255, 94, 0.4);
+  color: #40ff5e;
+  border: 1px solid rgba(64, 255, 94, 0.72);
 }
 
 .notice {
   padding: 6px;
-  margin-top: 6px;
+  margin-top: 8px;
   border: 1px dashed #40ff5e;
   border-radius: 4px;
   background-color: rgba(64, 255, 94, 0.08);
 }
 
 .notice-label {
-  font-size: 11px;
+  font-size: 16px;
   color: #40ff5e;
 }
 
 .notice-text {
-  font-size: 15px;
-  color: rgba(64, 255, 94, 0.6);
+  font-size: 18px;
+  color: #40ff5e;
 }
 
 .sample-banner {
-  font-size: 11px;
+  font-size: 16px;
   color: #40ff5e;
+  margin-top: 8px;
 }
 
 .step {
+  font-size: 18px;
+  color: #40ff5e;
+  margin-top: 2px;
+}
+
+.action-row {
+  display: flex;
+  flex-direction: row;
+  margin-top: 8px;
+}
+
+.btn-compact {
+  flex-grow: 1;
+  min-height: 32px;
+  margin-top: 0;
+  margin-right: 6px;
   font-size: 15px;
-  color: rgba(64, 255, 94, 0.6);
 }
 
 .verdict {
-  font-size: 18px;
+  font-size: 24px;
   color: #40ff5e;
+}
+
+.home-actions {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.btn-home {
+  min-height: 52px;
+  margin-top: 10px;
+  font-size: 24px;
+}
+
+.home-foot {
+  margin-top: 8px;
+}
+
+.grade-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.grade-pill {
+  min-width: 22px;
+  margin-right: 4px;
+  padding: 1px 4px;
+  text-align: center;
+  font-size: 15px;
+  color: rgba(64, 255, 94, 0.72);
+  border: 1px solid rgba(64, 255, 94, 0.48);
+  border-radius: 4px;
+}
+
+.grade-pill-active {
+  background-color: #40ff5e;
+  color: #000000;
+  font-weight: bold;
+  border: 1px solid #40ff5e;
+}
+
+.grade-meta {
+  font-size: 15px;
+  color: #40ff5e;
+  margin-left: 4px;
 }

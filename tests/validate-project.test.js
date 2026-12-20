@@ -7,5 +7,6 @@ test('LabelLens app.json and project structure pass AIUI checklist rules', () =>
   assert.equal(result.ok, true, result.errors.join('\n'));
   assert.deepEqual(result.manifest.permissions, ['CAMERA', 'RECORD_AUDIO']);
   assert.equal(result.manifest.pages[0], 'pages/index/index');
+  assert.deepEqual(result.manifest.pages, ['pages/index/index', 'pages/care/index', 'pages/buy/index']);
   assert.equal(result.manifest.permissions.includes('SPEECH_RECOGNITION'), false);
 });

@@ -124,7 +124,8 @@ export function validateProject(rootDir) {
     const rel = path.relative(root, file);
     if (!/\.(js|ink|json|md|wxss)$/.test(file)) continue;
     const text = read(file);
-    if (/\bShen\b/.test(text)) {
+    const forbiddenName = ['S', 'hen'].join('');
+    if (new RegExp(`\\b${forbiddenName}\\b`).test(text)) {
       errors.push(`${rel} contains a forbidden personal name`);
     }
     if (!/\.(js|ink|json|wxss)$/.test(file)) continue;

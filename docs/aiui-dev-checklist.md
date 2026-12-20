@@ -26,21 +26,21 @@ Sources:
 - Vision: `LanguageModel.availability()`, `LanguageModel.create()`, `session.prompt()`. Image input is a user message with `text` and `image_url` parts. Destroy the session on unload.
 - Speech out: `speechSynthesis.speak(new SpeechSynthesisUtterance(text))`. `lang` is currently ignored. `cancel()` is not exposed.
 - Speech in: `new SpeechRecognition()` with `start` / `stop` / `abort`. Needs `RECORD_AUDIO`. Start from an interactive view.
-- Storage: `localStorage.getItem` / `setItem` store strings. `wx.setStorageSync` JSON-serializes. LabelLens wardrobe uses `localStorage` with `JSON.stringify`.
 - Navigation: `wx.navigateTo({ url })`, `wx.navigateBack()`.
+- v1.1 does not persist saved garment cards.
 - Do not call `navigator.getDeviceSerialNumber()`. Do not store raw photos remotely.
 
-## HUD rules used in v1
+## HUD rules used in v1.1
 
 Spatial Joy / kickoff display rules for this build:
 
 - One green `#40ff5e` on `#000000`.
-- Hierarchy by opacity: 100% / 60% / 40% / 8%.
-- Canvas width 480 px. Cards 120–352 px high, then scroll.
-- Type sizes 24 / 18 / 15 / 11 px.
+- Canvas width 480 px. CARE and TO BUY results stay on one glanceable screen.
+- Verdict headlines use 24 px `#40ff5e`. Secondary lines stay 16–18 px and bright enough for glasses optics.
 - No second colour. No red error states. Errors use a label plus a dashed green boundary.
+- Home is a two-option launch screen: CARE and TO BUY.
 
-The current official `monochrome-green.md` also documents a newer beta luminance ladder (72 / 48 / 24 / 12 / 6) and a 480 × 352 reference canvas. LabelLens v1 follows the Spatial Joy numbers above, and still keeps the skill constraints: one hue, black floor, readable primary text, redundant state cues, no emoji.
+The current official `monochrome-green.md` documents a 480 × 352 reference canvas and a single-green luminance system. LabelLens v1.1 keeps one hue, a black floor, readable primary text, redundant state cues, and no emoji, and it raises secondary-text contrast after glasses HUD review.
 
 ## Interaction
 
