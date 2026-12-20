@@ -28,20 +28,36 @@ function buyFromFixture(id) {
   };
 }
 
-test('Vince ivory cashmere: wash at home, Think twice on all three buy factors', () => {
+test('Vince ivory cashmere: wash at home, Think twice for light colour and delicate knit', () => {
   const parsed = readFixture('vince-cashmere');
   assert.equal(parsed.ok, true);
   assert.match(parsed.fibres, /cashmere/i);
   assert.match(parsed.dryCleanVerdict, /^Skip — wash at home/);
   assert.equal(careHeadline(parsed), 'HAND WASH COLD');
   assert.match(careGlance(parsed).fibresLine, /^Fibres:/);
+  assert.match(parsed.stainTip, /spot-clean|cleaner/i);
 
   const { result } = buyFromFixture('vince-cashmere');
   assert.equal(result.verdict, 'Think twice');
   assert.equal(buyHeadline(result.verdict), 'THINK TWICE');
-  assert.equal(result.factors.maintenanceBurden.hit, true);
+  assert.equal(result.factors.maintenanceBurden.hit, false);
   assert.equal(result.factors.fabricFragility.hit, true);
   assert.equal(result.factors.stainRisk.hit, true);
+  assert.equal(isLightColour(parsed.colour), true);
+});
+
+test('navy unlined cashmere dry-clean tag is Buy with home-care guidance', () => {
+  const parsed = readFixture('navy-cashmere');
+  assert.equal(parsed.ok, true);
+  assert.match(parsed.dryCleanVerdict, /^Skip — wash at home/);
+  assert.match(parsed.washSteps.join(' '), /5–10 wears|5-10 wears/);
+  assert.equal(careHeadline(parsed), 'HAND WASH COLD');
+
+  const { result } = buyFromFixture('navy-cashmere');
+  assert.equal(result.verdict, 'Buy');
+  assert.equal(buyHeadline(result.verdict), 'BUY');
+  assert.equal(result.factors.maintenanceBurden.hit, false);
+  assert.match(result.reason, /Safe to hand wash cold at home every 5–10 wears/);
 });
 
 test('Lafayette 148 silk: dry clean, Think twice, capitalized Silk reason', () => {
@@ -125,6 +141,21 @@ test('two-sided See reverse for care asks to flip the tag', () => {
   assert.match(CARE_SYSTEM_PROMPT, /Flip the tag and scan the back for care instructions/);
   assert.match(BUY_SYSTEM_PROMPT, /See reverse for care/);
   assert.match(CARE_SYSTEM_PROMPT, /Trust printed text first; mark unclear or legacy regional symbols as check manually/);
+});
+
+test('prompts include fabric-specific stain playbook and cashmere home-care override', () => {
+  assert.match(CARE_SYSTEM_PROMPT, /kitchen cornstarch for 20 min/);
+  assert.match(CARE_SYSTEM_PROMPT, /never pour plain water on a spot/i);
+  assert.match(CARE_SYSTEM_PROMPT, /never use water/i);
+  assert.match(CARE_SYSTEM_PROMPT, /Wash denim inside out in cold water/);
+  assert.match(CARE_SYSTEM_PROMPT, /Skip — wash at home/);
+  assert.match(CARE_SYSTEM_PROMPT, /unlined 100% cashmere or merino knits/i);
+  assert.match(CARE_SYSTEM_PROMPT, /baby shampoo or wool wash/);
+  assert.match(CARE_SYSTEM_PROMPT, /everyday people, not laundry experts/);
+  assert.match(CARE_SYSTEM_PROMPT, /dedicated stain remover/);
+  assert.match(CARE_SYSTEM_PROMPT, /drop it at a cleaner/);
+  assert.match(CARE_SYSTEM_PROMPT, /Do not use jargon such as pH-neutral/);
+  assert.match(BUY_SYSTEM_PROMPT, /structured or tailored blazers/);
 });
 
 test('negated home-wash phrases do not cancel dry-clean-only burden', () => {
