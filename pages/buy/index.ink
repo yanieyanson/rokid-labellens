@@ -1,7 +1,7 @@
 <script def>
 {
   "navigationBarTitleText": "TO BUY",
-  "description": "Read a hang tag and return Buy or Think twice."
+  "description": "Read a hang tag and return BUY or THINK TWICE."
 }
 </script>
 
@@ -18,6 +18,7 @@ import {
   errorMessage,
 } from '../../lib/runtime.js';
 import { evaluateBuy } from '../../lib/rubric.js';
+import { buyHeadline, shortBuyReason, checkManuallyLine } from '../../lib/hud.js';
 import { parseVoiceCommand } from '../../lib/voice-commands.js';
 import { readAttr } from '../../lib/event-attr.js';
 
@@ -25,19 +26,19 @@ export default {
   data: {
     phase: 'ready',
     status: 'Photograph the hang tag or care label.',
-    hint: '1-shot telephoto close-up. Optional garment photo after that.',
+    hint: '1-shot telephoto close-up.',
     sampleMode: false,
     sampleId: '',
     garmentReady: false,
-    garmentName: '',
-    fibres: '',
+    fibresLine: '',
     verdict: '',
     reason: '',
+    checkLine: '',
     speechSummary: '',
-    factorLine: '',
     listening: false,
     lastError: '',
     busy: false,
+    focusIndex: 0,
   },
 
   onLoad() {
@@ -88,18 +89,59 @@ export default {
     }
   },
 
+  actionCount() {
+    if (this.data.phase === 'ready' || this.data.phase === 'capturing') return 4;
+    if (this.data.phase === 'review') return 2;
+    if (this.data.phase === 'result') return 2;
+    return 1;
+  },
+
+  moveFocus(delta) {
+    const count = this.actionCount();
+    const next = (this.data.focusIndex + delta + count) % count;
+    this.setData({ focusIndex: next });
+  },
+
+  runFocusedAction() {
+    const index = this.data.focusIndex;
+    if (this.data.phase === 'ready' || this.data.phase === 'capturing') {
+      if (index === 0) this.captureLabel();
+      else if (index === 1) this.useSample({ currentTarget: { dataset: { id: 'levis-501' } } });
+      else if (index === 2) this.useSample({ currentTarget: { dataset: { id: 'gallery-suede' } } });
+      else this.goBack();
+      return;
+    }
+    if (this.data.phase === 'review') {
+      if (index === 0) this.scanAgain();
+      else this.analyze();
+      return;
+    }
+    if (this.data.phase === 'result') {
+      if (index === 0) this.scanAgain();
+      else this.goBack();
+    }
+  },
+
   onKeyUp(event) {
     const code = event && event.code;
     if (code === 'Backspace') {
       if (this.data.phase === 'ready' || this.data.phase === 'result') this.goBack();
-      else this.retake();
+      else this.scanAgain();
+      if (event.preventDefault) event.preventDefault();
+      return;
+    }
+    if (code === 'ArrowUp') {
+      this.moveFocus(-1);
+      if (event.preventDefault) event.preventDefault();
+      return;
+    }
+    if (code === 'ArrowDown') {
+      this.moveFocus(1);
       if (event.preventDefault) event.preventDefault();
       return;
     }
     if (code === 'Enter' || code === 'GlobalHook') {
-      if (this.data.phase === 'ready') this.captureLabel();
-      else if (this.data.phase === 'review') this.analyze();
-      else if (this.data.phase === 'result') this.retake();
+      this.runFocusedAction();
     }
   },
 
@@ -115,7 +157,8 @@ export default {
         busy: false,
         phase: 'review',
         status: 'Retake if blurry.',
-        hint: 'Add a garment photo if colour or fabric is hard to judge from the tag.',
+        hint: 'Read the tag when the print is sharp.',
+        focusIndex: 1,
       });
       this.speakLine('Retake if blurry. Otherwise read the tag.');
     } catch (error) {
@@ -125,23 +168,8 @@ export default {
     }
   },
 
-  async captureGarment() {
-    const opId = this.nextOp();
-    this.setData({ busy: true, lastError: '', status: 'Capturing garment photo…' });
-    try {
-      const photo = await takeTelephotoPhoto(this.camera);
-      if (!this.stillCurrent(opId)) return;
-      this.garmentDataUrl = await photoToDataUrl(photo);
-      if (!this.stillCurrent(opId)) return;
-      this.setData({ busy: false, garmentReady: true, status: 'Garment photo added.' });
-    } catch (error) {
-      if (!this.stillCurrent(opId)) return;
-      this.setError(errorMessage(error));
-    }
-  },
-
   useSample(event) {
-    const sampleId = readAttr(event, 'id') || 'silk-blouse';
+    const sampleId = readAttr(event, 'id') || 'levis-501';
     this.labelDataUrl = '';
     this.garmentDataUrl = '';
     this.setData({
@@ -149,8 +177,9 @@ export default {
       sampleId,
       phase: 'review',
       lastError: '',
-      status: 'SAMPLE — not a live photo.',
+      status: 'Retake if blurry.',
       hint: 'Studio fixture for Preview.',
+      focusIndex: 1,
     });
   },
 
@@ -168,6 +197,23 @@ export default {
       if (!this.stillCurrent(opId)) return;
       if (result.session) this.session = result.session;
       this.parsed = result.parsed;
+      if (result.parsed.needsCareFlip) {
+        this.setData({
+          busy: false,
+          phase: 'result',
+          sampleMode: Boolean(result.sample),
+          fibresLine: `Fibres: ${result.parsed.fibres || 'check manually'}`,
+          verdict: 'FLIP THE TAG',
+          reason: 'Scan the back for care instructions.',
+          checkLine: '',
+          speechSummary: result.parsed.speechSummary,
+          status: 'FLIP THE TAG',
+          hint: '',
+          focusIndex: 0,
+        });
+        this.speakLine(result.parsed.speechSummary);
+        return;
+      }
       const rubric = evaluateBuy({
         garmentName: result.parsed.garmentName,
         fibres: result.parsed.fibres,
@@ -175,25 +221,21 @@ export default {
         washSteps: result.parsed.washSteps,
         stainTip: result.parsed.stainTip,
         dryCleanVerdict: result.parsed.dryCleanVerdict,
-        colour: (result.parsed.garmentName || '') + ' ' + (result.raw || ''),
+        colour: result.parsed.colour || '',
+        uncertainSymbols: result.parsed.uncertainSymbols,
       });
-      const factorLine = [
-        rubric.factors.maintenanceBurden.hit ? 'Maintenance: high' : 'Maintenance: ordinary',
-        rubric.factors.fabricFragility.hit ? 'Fabric: fragile' : 'Fabric: durable',
-        rubric.factors.stainRisk.hit ? 'Stain risk: high' : 'Stain risk: ordinary',
-      ].join(' · ');
       this.setData({
         busy: false,
         phase: 'result',
         sampleMode: Boolean(result.sample),
-        garmentName: result.parsed.garmentName,
-        fibres: result.parsed.fibres,
-        verdict: rubric.verdict,
-        reason: rubric.reason,
+        fibresLine: `Fibres: ${result.parsed.fibres || 'check manually'}`,
+        verdict: buyHeadline(rubric.verdict),
+        reason: shortBuyReason(rubric.reason),
+        checkLine: checkManuallyLine(result.parsed.uncertainSymbols),
         speechSummary: rubric.speechSummary,
-        factorLine,
-        status: rubric.verdict,
-        hint: rubric.reason,
+        status: buyHeadline(rubric.verdict),
+        hint: '',
+        focusIndex: 0,
       });
       this.speakLine(rubric.speechSummary);
     } catch (error) {
@@ -203,7 +245,7 @@ export default {
     }
   },
 
-  retake() {
+  scanAgain() {
     this.nextOp();
     this.labelDataUrl = '';
     this.garmentDataUrl = '';
@@ -215,10 +257,13 @@ export default {
       garmentReady: false,
       verdict: '',
       reason: '',
+      fibresLine: '',
+      checkLine: '',
       busy: false,
       lastError: '',
       status: 'Photograph the hang tag or care label.',
-      hint: '1-shot telephoto close-up. Optional garment photo after that.',
+      hint: '1-shot telephoto close-up.',
+      focusIndex: 0,
     });
   },
 
@@ -249,7 +294,7 @@ export default {
       return;
     }
     if (command.type === 'retake') {
-      this.retake();
+      this.scanAgain();
       return;
     }
     if (this.data.phase === 'ready') {
@@ -262,9 +307,8 @@ export default {
 <page>
   <view class="hud">
     <text class="kicker">TO BUY</text>
-    <text class="title">After try-on</text>
-    <text class="subtitle">{{status}}</text>
-    <text class="meta" ink:if="{{hint && !sampleMode}}">{{hint}}</text>
+    <text class="title">{{phase === 'result' ? verdict : 'After try-on'}}</text>
+    <text class="subtitle" ink:if="{{phase !== 'result' && phase !== 'review'}}">{{status}}</text>
     <text class="sample-banner" ink:if="{{sampleMode}}">SAMPLE — not a live photo</text>
 
     <view class="notice" ink:if="{{lastError}}">
@@ -273,39 +317,33 @@ export default {
     </view>
 
     <view class="card">
-      <scroll-view class="card-scroll" scroll-y="true">
-        <view ink:if="{{phase === 'ready' || phase === 'capturing'}}">
-          <text class="body">Score maintenance, fabric fragility, and stain risk.</text>
-          <button class="btn btn-primary" bindtap="captureLabel">Scan hang tag</button>
-          <button class="btn btn-quiet" bindtap="useSample" data-id="silk-blouse">Sample: ivory silk blouse</button>
-          <button class="btn btn-quiet" bindtap="useSample" data-id="poly-shirt">Sample: grey polyester shirt</button>
-          <button class="btn btn-quiet" bindtap="useSample" data-id="viscose-dress">Sample: viscose dress</button>
-        </view>
+      <view ink:if="{{phase === 'ready' || phase === 'capturing'}}">
+        <text class="body">Score maintenance, fabric, and stain risk.</text>
+        <button class="{{focusIndex === 0 ? 'btn btn-primary' : 'btn'}}" bindtap="captureLabel">Scan hang tag</button>
+        <button class="{{focusIndex === 1 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="levis-501">Sample: cotton jeans</button>
+        <button class="{{focusIndex === 2 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="gallery-suede">Sample: suede jacket</button>
+        <button class="{{focusIndex === 3 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="goBack">Back</button>
+      </view>
 
-        <view ink:if="{{phase === 'review'}}">
-          <text class="verdict">Retake if blurry</text>
-          <button class="btn" bindtap="retake">Retake</button>
-          <button class="btn btn-quiet" bindtap="captureGarment">Add garment photo</button>
-          <text class="meta" ink:if="{{garmentReady}}">Garment photo added.</text>
-          <button class="btn btn-primary" bindtap="analyze">Read tag</button>
-        </view>
+      <view ink:if="{{phase === 'review'}}">
+        <text class="verdict">Retake if blurry</text>
+        <button class="{{focusIndex === 0 ? 'btn btn-primary' : 'btn'}}" bindtap="scanAgain">Scan again</button>
+        <button class="{{focusIndex === 1 ? 'btn btn-primary' : 'btn'}}" bindtap="analyze">Read tag</button>
+      </view>
 
-        <view ink:if="{{phase === 'analyzing'}}">
-          <text class="body">Checking care burden, fabric, and stain risk.</text>
-        </view>
+      <view ink:if="{{phase === 'analyzing'}}">
+        <text class="body">Checking care burden, fabric, and stain risk.</text>
+      </view>
 
-        <view ink:if="{{phase === 'result'}}">
-          <text class="verdict">{{verdict}}</text>
-          <text class="body">{{reason}}</text>
-          <text class="step">{{garmentName}}</text>
-          <text class="step">{{fibres}}</text>
-          <text class="meta">{{factorLine}}</text>
-          <button class="btn" bindtap="retake">Scan another</button>
+      <view ink:if="{{phase === 'result'}}">
+        <text class="step">{{fibresLine}}</text>
+        <text class="step">{{reason}}</text>
+        <text class="step" ink:if="{{checkLine}}">{{checkLine}}</text>
+        <view class="action-row">
+          <button class="{{focusIndex === 0 ? 'btn btn-compact btn-primary' : 'btn btn-compact'}}" bindtap="scanAgain">Scan again</button>
+          <button class="{{focusIndex === 1 ? 'btn btn-compact btn-primary' : 'btn btn-compact'}}" bindtap="goBack">Back</button>
         </view>
-
-        <button class="btn btn-quiet" bindtap="startListen">{{listening ? 'Listening' : 'Listen'}}</button>
-        <button class="btn btn-quiet" bindtap="goBack">Back</button>
-      </scroll-view>
+      </view>
     </view>
   </view>
 </page>

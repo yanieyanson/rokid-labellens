@@ -14,7 +14,7 @@ function buyFromFixture(id) {
     washSteps: parsed.washSteps,
     stainTip: parsed.stainTip,
     dryCleanVerdict: parsed.dryCleanVerdict,
-    colour: fixture.colour || parsed.garmentName,
+    colour: parsed.colour || fixture.colour || '',
   });
 }
 
