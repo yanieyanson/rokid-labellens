@@ -19,6 +19,7 @@ import {
 } from '../../lib/runtime.js';
 import { parseVoiceCommand } from '../../lib/voice-commands.js';
 import { careGlance } from '../../lib/hud.js';
+import { scoreFabricImpact } from '../../lib/impact.js';
 import { readAttr } from '../../lib/event-attr.js';
 
 export default {
@@ -34,6 +35,7 @@ export default {
     actionLine: '',
     stainLine: '',
     checkLine: '',
+    wrinklesLine: '',
     speechSummary: '',
     listening: false,
     lastError: '',
@@ -242,15 +244,17 @@ export default {
 
   showRead(parsed, sample) {
     const glance = careGlance(parsed);
+    const impact = scoreFabricImpact(parsed);
     this.setData({
       busy: false,
       phase: 'result',
       sampleMode: Boolean(sample),
       headline: glance.headline,
-      fibresLine: glance.fibresLine,
+      fibresLine: `Fibres: ${impact.decodedFibres || parsed.fibres || 'check manually'}`,
       actionLine: glance.actionLine,
       stainLine: glance.stainLine,
       checkLine: glance.checkLine,
+      wrinklesLine: impact.wrinklesEasily ? 'Wrinkles easily' : '',
       speechSummary: parsed.speechSummary,
       status: glance.headline,
       hint: '',
@@ -274,6 +278,7 @@ export default {
       actionLine: '',
       stainLine: '',
       checkLine: '',
+      wrinklesLine: '',
       busy: false,
       lastError: '',
       status: 'Photograph the care label close up.',
@@ -361,6 +366,7 @@ export default {
         <text class="step">{{actionLine}}</text>
         <text class="step" ink:if="{{stainLine}}">{{stainLine}}</text>
         <text class="step" ink:if="{{checkLine}}">{{checkLine}}</text>
+        <text class="step" ink:if="{{wrinklesLine}}">{{wrinklesLine}}</text>
         <view class="action-row">
           <button class="{{focusIndex === 0 ? 'btn btn-compact btn-primary' : 'btn btn-compact'}}" bindtap="scanAgain">Scan again</button>
           <button class="{{focusIndex === 1 ? 'btn btn-compact btn-primary' : 'btn btn-compact'}}" bindtap="captureGarment">Add stain photo</button>

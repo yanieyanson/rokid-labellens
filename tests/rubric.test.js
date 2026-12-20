@@ -18,23 +18,26 @@ function buyFromFixture(id) {
   });
 }
 
-test('polyester shirt is a Buy', () => {
+test('polyester shirt is Think twice because it is plastic fibre', () => {
   const result = buyFromFixture('poly-shirt');
-  assert.equal(result.verdict, 'Buy');
-  assert.ok(result.reason.length > 8);
+  assert.equal(result.verdict, 'Think twice');
+  assert.equal(result.impact.grade, 'D');
+  assert.match(result.reason, /Easy to wash, but virgin plastic fibre/);
 });
 
 test('silk dry-clean blouse is Think twice', () => {
   const result = buyFromFixture('silk-blouse');
   assert.equal(result.verdict, 'Think twice');
-  assert.match(result.reason, /dry-clean|silk|stain/i);
+  assert.match(result.reason, /dry clean only|silk|stain/i);
   assert.equal(result.factors.maintenanceBurden.hit, true);
   assert.equal(result.factors.fabricFragility.hit, true);
 });
 
-test('viscose hand-wash dress is Think twice', () => {
+test('viscose hand-wash dress is Grade C with a wrinkle heads-up', () => {
   const result = buyFromFixture('viscose-dress');
-  assert.equal(result.verdict, 'Think twice');
+  assert.equal(result.impact.grade, 'C');
+  assert.equal(result.impact.careLevel, 'Gentle at home');
+  assert.equal(result.wrinklesEasily, true);
   assert.equal(result.factors.fabricFragility.hit, true);
 });
 

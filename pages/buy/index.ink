@@ -34,6 +34,9 @@ export default {
     verdict: '',
     reason: '',
     checkLine: '',
+    grade: '',
+    gradeMeta: '',
+    wrinklesLine: '',
     speechSummary: '',
     listening: false,
     lastError: '',
@@ -90,7 +93,7 @@ export default {
   },
 
   actionCount() {
-    if (this.data.phase === 'ready' || this.data.phase === 'capturing') return 4;
+    if (this.data.phase === 'ready' || this.data.phase === 'capturing') return 5;
     if (this.data.phase === 'review') return 2;
     if (this.data.phase === 'result') return 2;
     return 1;
@@ -107,7 +110,8 @@ export default {
     if (this.data.phase === 'ready' || this.data.phase === 'capturing') {
       if (index === 0) this.captureLabel();
       else if (index === 1) this.useSample({ currentTarget: { dataset: { id: 'levis-501' } } });
-      else if (index === 2) this.useSample({ currentTarget: { dataset: { id: 'gallery-suede' } } });
+      else if (index === 2) this.useSample({ currentTarget: { dataset: { id: 'zara-pl-top' } } });
+      else if (index === 3) this.useSample({ currentTarget: { dataset: { id: 'gallery-suede' } } });
       else this.goBack();
       return;
     }
@@ -206,6 +210,9 @@ export default {
           verdict: 'FLIP THE TAG',
           reason: 'Scan the back for care instructions.',
           checkLine: '',
+          grade: '',
+          gradeMeta: '',
+          wrinklesLine: '',
           speechSummary: result.parsed.speechSummary,
           status: 'FLIP THE TAG',
           hint: '',
@@ -228,10 +235,13 @@ export default {
         busy: false,
         phase: 'result',
         sampleMode: Boolean(result.sample),
-        fibresLine: `Fibres: ${result.parsed.fibres || 'check manually'}`,
+        fibresLine: `Fibres: ${rubric.impact.decodedFibres || result.parsed.fibres || 'check manually'}`,
         verdict: buyHeadline(rubric.verdict),
         reason: shortBuyReason(rubric.reason),
         checkLine: checkManuallyLine(result.parsed.uncertainSymbols),
+        grade: rubric.impact.grade,
+        gradeMeta: `${rubric.impact.label} · ${rubric.impact.careLine}`,
+        wrinklesLine: rubric.wrinklesEasily ? 'Wrinkles easily' : '',
         speechSummary: rubric.speechSummary,
         status: buyHeadline(rubric.verdict),
         hint: '',
@@ -259,6 +269,9 @@ export default {
       reason: '',
       fibresLine: '',
       checkLine: '',
+      grade: '',
+      gradeMeta: '',
+      wrinklesLine: '',
       busy: false,
       lastError: '',
       status: 'Photograph the hang tag or care label.',
@@ -318,11 +331,11 @@ export default {
 
     <view class="card">
       <view ink:if="{{phase === 'ready' || phase === 'capturing'}}">
-        <text class="body">Score maintenance, fabric, and stain risk.</text>
         <button class="{{focusIndex === 0 ? 'btn btn-primary' : 'btn'}}" bindtap="captureLabel">Scan hang tag</button>
         <button class="{{focusIndex === 1 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="levis-501">Sample: cotton jeans</button>
-        <button class="{{focusIndex === 2 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="gallery-suede">Sample: suede jacket</button>
-        <button class="{{focusIndex === 3 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="goBack">Back</button>
+        <button class="{{focusIndex === 2 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="zara-pl-top">Sample: polyester top</button>
+        <button class="{{focusIndex === 3 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="useSample" data-id="gallery-suede">Sample: suede jacket</button>
+        <button class="{{focusIndex === 4 ? 'btn btn-primary' : 'btn btn-quiet'}}" bindtap="goBack">Back</button>
       </view>
 
       <view ink:if="{{phase === 'review'}}">
@@ -336,6 +349,14 @@ export default {
       </view>
 
       <view ink:if="{{phase === 'result'}}">
+        <view class="grade-row" ink:if="{{grade}}">
+          <text class="{{grade === 'A' ? 'grade-pill grade-pill-active' : 'grade-pill'}}">A</text>
+          <text class="{{grade === 'B' ? 'grade-pill grade-pill-active' : 'grade-pill'}}">B</text>
+          <text class="{{grade === 'C' ? 'grade-pill grade-pill-active' : 'grade-pill'}}">C</text>
+          <text class="{{grade === 'D' ? 'grade-pill grade-pill-active' : 'grade-pill'}}">D</text>
+          <text class="{{grade === 'E' ? 'grade-pill grade-pill-active' : 'grade-pill'}}">E</text>
+          <text class="grade-meta">{{gradeMeta}}</text>
+        </view>
         <text class="step">{{fibresLine}}</text>
         <text class="step">{{reason}}</text>
         <text class="step" ink:if="{{checkLine}}">{{checkLine}}</text>

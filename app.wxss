@@ -143,3 +143,34 @@ page {
 .home-foot {
   margin-top: 8px;
 }
+
+.grade-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.grade-pill {
+  min-width: 22px;
+  margin-right: 4px;
+  padding: 1px 4px;
+  text-align: center;
+  font-size: 15px;
+  color: rgba(64, 255, 94, 0.72);
+  border: 1px solid rgba(64, 255, 94, 0.48);
+  border-radius: 4px;
+}
+
+.grade-pill-active {
+  background-color: #40ff5e;
+  color: #000000;
+  font-weight: bold;
+  border: 1px solid #40ff5e;
+}
+
+.grade-meta {
+  font-size: 15px;
+  color: #40ff5e;
+  margin-left: 4px;
+}

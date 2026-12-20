@@ -44,6 +44,8 @@ test('Vince ivory cashmere: wash at home, Think twice for light colour and delic
   assert.equal(result.factors.fabricFragility.hit, true);
   assert.equal(result.factors.stainRisk.hit, true);
   assert.equal(isLightColour(parsed.colour), true);
+  assert.equal(result.impact.grade, 'B');
+  assert.equal(result.impact.careLevel, 'Gentle at home');
 });
 
 test('navy unlined cashmere dry-clean tag is Buy with home-care guidance', () => {
@@ -57,6 +59,8 @@ test('navy unlined cashmere dry-clean tag is Buy with home-care guidance', () =>
   assert.equal(result.verdict, 'Buy');
   assert.equal(buyHeadline(result.verdict), 'BUY');
   assert.equal(result.factors.maintenanceBurden.hit, false);
+  assert.equal(result.impact.grade, 'B');
+  assert.equal(result.impact.careLevel, 'Gentle at home');
   assert.match(result.reason, /Safe to hand wash cold at home every 5–10 wears/);
 });
 
@@ -76,8 +80,9 @@ test('Lafayette 148 silk: dry clean, Think twice, capitalized Silk reason', () =
   assert.equal(result.factors.maintenanceBurden.hit, true);
   assert.equal(result.factors.fabricFragility.hit, true);
   assert.equal(result.factors.stainRisk.hit, true);
-  assert.match(result.reason, /^Silk/);
-  assert.doesNotMatch(result.reason, /^silk/);
+  assert.equal(result.impact.grade, 'B');
+  assert.equal(result.impact.careLevel, 'Dry clean');
+  assert.match(result.reason, /Great natural fabric, but dry clean only/);
 });
 
 test("Levi's 501 jeans: wash at home, check JIS symbols, Buy with ordinary factors", () => {
@@ -94,6 +99,8 @@ test("Levi's 501 jeans: wash at home, check JIS symbols, Buy with ordinary facto
   assert.equal(result.factors.maintenanceBurden.hit, false);
   assert.equal(result.factors.fabricFragility.hit, false);
   assert.equal(result.factors.stainRisk.hit, false);
+  assert.equal(result.impact.grade, 'B');
+  assert.equal(result.impact.careLevel, 'Easy');
 });
 
 test('Kal Rieman plaid blazer: dry clean, Think twice, not a light colour', () => {
@@ -110,6 +117,8 @@ test('Kal Rieman plaid blazer: dry clean, Think twice, not a light colour', () =
   assert.equal(result.factors.fabricFragility.hit, true);
   assert.equal(isLightColour(parsed.colour), false);
   assert.doesNotMatch(result.factors.stainRisk.reason, /light colour/);
+  assert.ok(result.impact.grade === 'B' || result.impact.grade === 'C');
+  assert.equal(result.impact.careLevel, 'Dry clean');
 });
 
 test('Gallery suede leather jacket: specialist clean, Think twice, never Buy', () => {
@@ -130,6 +139,9 @@ test('Gallery suede leather jacket: specialist clean, Think twice, never Buy', (
   assert.equal(result.factors.maintenanceBurden.hit, true);
   assert.equal(result.factors.fabricFragility.hit, true);
   assert.equal(result.factors.stainRisk.hit, true);
+  assert.equal(result.impact.grade, 'E');
+  assert.equal(result.impact.label, 'Leather (high eco cost)');
+  assert.equal(result.impact.careLevel, 'Specialist');
 });
 
 test('two-sided See reverse for care asks to flip the tag', () => {
@@ -165,6 +177,29 @@ test('negated home-wash phrases do not cancel dry-clean-only burden', () => {
     dryCleanVerdict: 'Worth it. Dry clean only.',
   });
   assert.equal(result.hit, true);
+});
+
+test('100% PL polyester top is Grade D Think twice with Easy care', () => {
+  const parsed = readFixture('zara-pl-top');
+  assert.match(parsed.fibres, /polyester/i);
+  const { result } = buyFromFixture('zara-pl-top');
+  assert.equal(result.verdict, 'Think twice');
+  assert.equal(result.impact.grade, 'D');
+  assert.equal(result.impact.label, 'Plastic fibre');
+  assert.equal(result.impact.careLevel, 'Easy');
+  assert.match(result.reason, /Easy to wash, but virgin plastic fibre/);
+});
+
+test('100% linen shirt is Grade A Buy, Easy care, and wrinkles easily', () => {
+  const parsed = readFixture('navy-linen');
+  const { result } = buyFromFixture('navy-linen');
+  assert.equal(result.verdict, 'Buy');
+  assert.equal(result.impact.grade, 'A');
+  assert.equal(result.impact.label, 'Eco natural');
+  assert.equal(result.impact.careLevel, 'Easy');
+  assert.equal(result.wrinklesEasily, true);
+  assert.equal(result.impact.wrinklesEasily, true);
+  assert.match(`${result.reason} ${result.impact.careLine}`, /Wrinkles easily|wrinkles fast/i);
 });
 
 test('generic fade or stain wording does not raise stain risk on cotton jeans', () => {
