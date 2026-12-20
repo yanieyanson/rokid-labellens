@@ -1,0 +1,21 @@
+{
+  "name": "LabelLens",
+  "description": "Reads care labels on Rokid Glasses and gives wash, stain, buy, and wardrobe guidance.",
+  "pages": [
+    "pages/index/index",
+    "pages/care/index",
+    "pages/buy/index",
+    "pages/wardrobe/index"
+  ],
+  "permissions": [
+    "CAMERA",
+    "RECORD_AUDIO"
+  ],
+  "window": {
+    "navigationBarTitleText": "LabelLens",
+    "backgroundColor": "#000000",
+    "viewport": {
+      "width": "device-width"
+    }
+  }
+}
